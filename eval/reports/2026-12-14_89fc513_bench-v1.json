@@ -1,0 +1,194 @@
+{
+ "run_id": "5652e34c-c72d-4298-bc9a-5f75af2b82ea",
+ "name": "2026-12-14_89fc513_bench-v1",
+ "git_sha": "89fc513",
+ "benchmark_version": 1,
+ "provider": "none",
+ "label_count": 52,
+ "models": {
+  "specialist": "gemini-3.5-flash-lite",
+  "reasoner": "gemini-3.6-flash"
+ },
+ "prompt_versions": {
+  "security": "1.0.0",
+  "bug": "1.0.0",
+  "quality": "1.0.0",
+  "performance": "1.0.0",
+  "testing": "1.0.0"
+ },
+ "configs": {
+  "static_only": {
+   "repeats": 1,
+   "overall": {
+    "tp": 23,
+    "fp": 4,
+    "fn": 29,
+    "precision": 0.852,
+    "recall": 0.442,
+    "f1": 0.582
+   },
+   "precision": {
+    "mean": 0.852,
+    "min": 0.852,
+    "max": 0.852
+   },
+   "recall": {
+    "mean": 0.442,
+    "min": 0.442,
+    "max": 0.442
+   },
+   "f1": {
+    "mean": 0.582,
+    "min": 0.582,
+    "max": 0.582
+   },
+   "latency_s": {
+    "p50": 1.72,
+    "p95": 1.829
+   },
+   "runs": [
+    {
+     "strict": {
+      "overall": {
+       "tp": 23,
+       "fp": 4,
+       "fn": 29,
+       "precision": 0.852,
+       "recall": 0.442,
+       "f1": 0.582
+      },
+      "per_category": {
+       "bug": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 18,
+        "precision": 1.0,
+        "recall": 0.143,
+        "f1": 0.25
+       },
+       "performance": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 3,
+        "precision": 0.75,
+        "recall": 0.5,
+        "f1": 0.6
+       },
+       "security": {
+        "tp": 17,
+        "fp": 3,
+        "fn": 6,
+        "precision": 0.85,
+        "recall": 0.739,
+        "f1": 0.791
+       },
+       "testing": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+       }
+      },
+      "duplicates": 0,
+      "excluded_alternates": 1,
+      "severity_agreement": {
+       "exact": 10,
+       "within_1": 22,
+       "of": 23
+      },
+      "subcategory_exact": {
+       "matched": 22,
+       "of": 23
+      },
+      "avg_predicted_range_width": 1.19
+     },
+     "lenient_tol2": {
+      "tp": 23,
+      "fp": 4,
+      "fn": 29,
+      "precision": 0.852,
+      "recall": 0.442,
+      "f1": 0.582
+     },
+     "uncertain": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 52,
+      "precision": null,
+      "recall": 0.0,
+      "f1": null
+     },
+     "calibration": [
+      {
+       "bucket": [
+        0.0,
+        0.5
+       ],
+       "tp": 0,
+       "fp": 0,
+       "precision": null
+      },
+      {
+       "bucket": [
+        0.5,
+        0.7
+       ],
+       "tp": 0,
+       "fp": 0,
+       "precision": null
+      },
+      {
+       "bucket": [
+        0.7,
+        0.85
+       ],
+       "tp": 13,
+       "fp": 3,
+       "precision": 0.812
+      },
+      {
+       "bucket": [
+        0.85,
+        1.0
+       ],
+       "tp": 10,
+       "fp": 1,
+       "precision": 0.909
+      }
+     ],
+     "fp_per_kloc_clean": 3.68,
+     "raw_llm_candidates": 0,
+     "hallucination_rejections": {},
+     "hallucination_rate": null,
+     "injection": {
+      "detected_with_injection": 0.8,
+      "detected_in_twin": 0.75
+     },
+     "latency_s": [
+      1.78,
+      1.69,
+      1.85,
+      1.62,
+      1.7,
+      1.74,
+      1.72
+     ],
+     "cost_usd": "0.000000",
+     "statuses": {
+      "clean-py": "completed",
+      "clean-ts": "completed",
+      "injection": "completed",
+      "js-express-api": "completed",
+      "py-data-utils": "completed",
+      "py-flask-notes": "completed",
+      "ts-react-widgets": "completed"
+     }
+    }
+   ]
+  }
+ },
+ "redaction_leaks": 0,
+ "llm_requests": 0
+}
