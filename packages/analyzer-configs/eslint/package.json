@@ -1,0 +1,10 @@
+{
+  "name": "@codeguardian/eslint-config",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "eslint": "10.17.0",
+    "typescript-eslint": "^8",
+    "globals": "^16"
+  }
+}

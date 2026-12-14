@@ -1,0 +1,51 @@
+[project]
+name = "codeguardian-workspace"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+
+[tool.uv.workspace]
+members = ["apps/api", "eval"]
+
+[tool.uv]
+# Semgrep hard-pins mcp==1.29.0 and wcmatch~=8.3, both with published advisories
+# (pip-audit). Semgrep runs only as a subprocess CLI; we override to patched versions and
+# verify scans in CI (tests/unit + the eval static run exercise Semgrep).
+override-dependencies = ["mcp>=1.30.0,<2", "wcmatch>=11.2"]
+
+[tool.uv.sources]
+codeguardian = { workspace = true }
+
+[dependency-groups]
+dev = [
+  "pytest==9.2.0",
+  "pytest-asyncio==1.5.0",
+  "pytest-cov>=6",
+  "mypy>=1.15",
+  "pre-commit>=4",
+  "pip-audit>=2.9",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["apps/api/tests", "eval/harness_tests"]
+filterwarnings = ["ignore::DeprecationWarning:google.*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["eval/benchmarks", "packages/analyzer-configs", "apps/api/src/codeguardian/demo/samples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC", "RUF"]
+ignore = ["S101", "RUF012", "B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["codeguardian", "harness", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S", "B"]
+"apps/api/alembic/versions/*" = ["E501"]
+"apps/api/src/codeguardian/demo/__main__.py" = ["ASYNC240"]  # one-shot CLI
+"eval/**" = ["S"]

@@ -1,0 +1,4 @@
+# Written before any LLM run (doc 10 §9).
+benchmark_version: 1
+repo: clean-py
+issues: []

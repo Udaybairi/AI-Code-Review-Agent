@@ -1,0 +1,13 @@
+# Intentionally vulnerable sample code (benchmarks, demo samples, tests) contains planted,
+# fake credentials. Everything else is scanned with the default rules.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Planted fake secrets in benchmarks, demo samples and tests"
+paths = [
+  '''^eval/benchmarks/''',
+  '''^apps/api/src/codeguardian/demo/samples/''',
+  '''^apps/api/tests/''',
+  '''^apps/web/public/demo/''',
+]

@@ -1,0 +1,357 @@
+{
+ "detail": {
+  "id": "01a27446-7986-742a-8266-993ca2e7117b",
+  "status": "completed",
+  "input_kind": "zip",
+  "source_label": "demo/react-widgets",
+  "is_demo": true,
+  "demo_slug": "react-widgets",
+  "degraded": true,
+  "created_at": "2026-12-14T11:18:25.414099Z",
+  "completed_at": "2026-12-14T11:18:27.106161Z",
+  "counts": {
+   "critical": 0,
+   "high": 0,
+   "medium": 1,
+   "low": 1,
+   "uncertain": 0
+  },
+  "degraded_reason": "llm_disabled",
+  "progress": {
+   "stage": "report_generation",
+   "agents": {}
+  },
+  "total_cost_usd": "0.000000",
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "error": null,
+  "limits_applied": {
+   "skipped": [],
+   "files_skipped": 0,
+   "files_reviewed": 1
+  },
+  "config": {
+   "llm": true,
+   "mode": "codeguardian",
+   "agents": [
+    "security",
+    "bug",
+    "quality",
+    "performance",
+    "testing"
+   ],
+   "models": {
+    "reasoner": "gemini-3.6-flash",
+    "specialist": "gemini-3.5-flash-lite"
+   },
+   "static": true,
+   "validator": true,
+   "llm_provider": "none",
+   "prompt_versions": {
+    "bug": "bug@1.0.0",
+    "quality": "quality@1.0.0",
+    "testing": "testing@1.0.0",
+    "security": "security@1.0.0",
+    "performance": "performance@1.0.0",
+    "conflict_resolver": "conflict_resolver@1.0.0"
+   }
+  },
+  "purged": false
+ },
+ "files": [
+  {
+   "id": "01a27446-7987-75ed-b053-c4213fedaacb",
+   "path": "src/Comment.tsx",
+   "language": "typescript",
+   "line_count": 29,
+   "skipped": false,
+   "skip_reason": null,
+   "finding_counts": {
+    "low": 1,
+    "medium": 1
+   }
+  }
+ ],
+ "contents": {
+  "01a27446-7987-75ed-b053-c4213fedaacb": {
+   "path": "src/Comment.tsx",
+   "language": "typescript",
+   "content": "import { useEffect, useState } from \"react\";\n\ntype Comment = { id: string; author: string; html: string };\n\nexport function CommentList({ postId }: { postId: string }) {\n  const [comments, setComments] = useState<Comment[]>([]);\n\n  useEffect(() => {\n    fetch(`/api/posts/${postId}/comments`)\n      .then((r) => r.json())\n      .then(setComments);\n  });\n\n  return (\n    <ul>\n      {comments.map((c) => (\n        <li key={c.id}>\n          <b>{c.author}</b>\n          <div dangerouslySetInnerHTML={{ __html: c.html }} />\n        </li>\n      ))}\n    </ul>\n  );\n}\n\nexport function formatScore(score: number | undefined): string {\n  const unused = 42;\n  return score!.toFixed(1);\n}\n"
+  }
+ },
+ "findings": [
+  {
+   "id": "01a27446-7fbd-78f7-a577-cf4d9bc1e0aa",
+   "file_id": "01a27446-7987-75ed-b053-c4213fedaacb",
+   "path": "src/Comment.tsx",
+   "start_line": 19,
+   "end_line": 19,
+   "category": "security.xss",
+   "severity": "medium",
+   "title": "dangerouslySetInnerHTML used",
+   "explanation": "Rendering raw HTML enables XSS unless the value is sanitized.",
+   "why_it_matters": null,
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.9,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "ast",
+     "name": "ast",
+     "rule_id": "CG-JS-DANGEROUS-HTML",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "ast_fact",
+     "start_line": 19,
+     "end_line": 19,
+     "content": "<div dangerouslySetInnerHTML={{ __html: c.html }} />",
+     "source_name": "ast"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-7fb9-789a-a8ab-0d550da1375d",
+   "file_id": "01a27446-7987-75ed-b053-c4213fedaacb",
+   "path": "src/Comment.tsx",
+   "start_line": 27,
+   "end_line": 27,
+   "category": "quality.dead_code",
+   "severity": "low",
+   "title": "@typescript-eslint/no-unused-vars: 'unused' is assigned a value but never used.",
+   "explanation": "'unused' is assigned a value but never used.",
+   "why_it_matters": null,
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.8,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "eslint",
+     "rule_id": "@typescript-eslint/no-unused-vars",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "tool_output",
+     "start_line": 27,
+     "end_line": 27,
+     "content": "'unused' is assigned a value but never used.",
+     "source_name": "eslint"
+    }
+   ]
+  }
+ ],
+ "report": {
+  "agents": {
+   "ast": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   },
+   "ruff": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   },
+   "bandit": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   },
+   "eslint": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 422,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   },
+   "semgrep": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 1535,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   }
+  },
+  "config": {
+   "llm": true,
+   "mode": "codeguardian",
+   "agents": [
+    "security",
+    "bug",
+    "quality",
+    "performance",
+    "testing"
+   ],
+   "models": {
+    "reasoner": "gemini-3.6-flash",
+    "specialist": "gemini-3.5-flash-lite"
+   },
+   "static": true,
+   "validator": true,
+   "llm_provider": "none",
+   "prompt_versions": {
+    "bug": "bug@1.0.0",
+    "quality": "quality@1.0.0",
+    "testing": "testing@1.0.0",
+    "security": "security@1.0.0",
+    "performance": "performance@1.0.0",
+    "conflict_resolver": "conflict_resolver@1.0.0"
+   }
+  },
+  "counts": {
+   "low": 1,
+   "high": 0,
+   "medium": 1,
+   "critical": 0,
+   "uncertain": 0
+  },
+  "source": "demo/react-widgets",
+  "degraded": true,
+  "review_id": "01a27446-7986-742a-8266-993ca2e7117b",
+  "disclaimer": "Findings are generated automatically. 'Uncertain' items are suggestions without checkable evidence.",
+  "input_kind": "zip",
+  "by_category": {
+   "quality": 1,
+   "security": 1
+  },
+  "generated_at": "2026-12-14T11:18:27.097191+00:00",
+  "health_score": 96,
+  "files_skipped": [],
+  "agent_failures": 0,
+  "files_reviewed": 1,
+  "skipped_agents": [],
+  "degraded_reason": "llm_disabled",
+  "rejected_llm_findings": [],
+  "chunks_skipped_token_budget": 0
+ },
+ "telemetry": [
+  {
+   "agent": "ruff",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 0,
+   "attempts": 1,
+   "findings_count": 0,
+   "error": null
+  },
+  {
+   "agent": "bandit",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 0,
+   "attempts": 1,
+   "findings_count": 0,
+   "error": null
+  },
+  {
+   "agent": "semgrep",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 1535,
+   "attempts": 1,
+   "findings_count": 0,
+   "error": null
+  },
+  {
+   "agent": "eslint",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 422,
+   "attempts": 1,
+   "findings_count": 1,
+   "error": null
+  },
+  {
+   "agent": "ast",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 0,
+   "attempts": 1,
+   "findings_count": 1,
+   "error": null
+  }
+ ],
+ "description": "React + TypeScript widgets (dangerouslySetInnerHTML, effects)"
+}

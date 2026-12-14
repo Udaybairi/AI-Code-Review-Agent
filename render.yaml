@@ -1,0 +1,30 @@
+# Render Blueprint for the API (Milestone 10). The database is Neon (Decision C), so
+# DATABASE_URL is set by hand; the frontend is deployed on Vercel (root: apps/web).
+services:
+  - type: web
+    name: codeguardian-api
+    runtime: docker
+    plan: free
+    dockerfilePath: apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    buildFilter:
+      paths: ["apps/api/**", "packages/analyzer-configs/**", "pyproject.toml", "uv.lock"]
+    envVars:
+      - key: ENV
+        value: prod
+      - key: DATABASE_URL
+        sync: false   # Neon connection string, postgresql+psycopg://...?sslmode=require
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false   # the Vercel origin, e.g. https://codeguardian.vercel.app
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: MAX_DAILY_LLM_USD
+        value: "0.17"
+      - key: MAX_CONCURRENT_REVIEWS
+        value: "1"

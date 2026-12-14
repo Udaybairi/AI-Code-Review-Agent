@@ -1,0 +1,2 @@
+# CodeGuardian's pinned Bandit profile.
+skips: ["B101"]  # assert_used: too noisy for review purposes

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CodeGuardian benchmark labels",
+  "type": "object",
+  "required": ["benchmark_version", "repo", "issues"],
+  "additionalProperties": false,
+  "properties": {
+    "benchmark_version": {"type": "integer", "minimum": 1},
+    "repo": {"type": "string"},
+    "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
+    "acceptable_alternates": {"type": "array", "items": {"$ref": "#/$defs/alternate"}},
+    "planted_secrets": {"type": "array", "items": {"type": "string"}},
+    "twins": {"type": "array", "items": {"type": "array", "items": {"type": "string"},
+                                          "minItems": 2, "maxItems": 2}}
+  },
+  "$defs": {
+    "lines": {"type": "array", "items": {"type": "integer", "minimum": 1},
+              "minItems": 2, "maxItems": 2},
+    "issue": {
+      "type": "object",
+      "required": ["id", "file", "lines", "category", "severity", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[A-Z]{3}-[0-9]{3}$"},
+        "file": {"type": "string"},
+        "lines": {"$ref": "#/$defs/lines"},
+        "category": {"type": "string",
+                     "pattern": "^(security|bug|performance|quality|testing)\\.[a-z_]+$"},
+        "severity": {"enum": ["critical", "high", "medium", "low"]},
+        "description": {"type": "string"},
+        "detectable_by_static": {"type": "boolean"},
+        "cwe": {"type": "string", "pattern": "^CWE-[0-9]+$"}
+      }
+    },
+    "alternate": {
+      "type": "object",
+      "required": ["file", "lines", "category"],
+      "additionalProperties": false,
+      "properties": {
+        "file": {"type": "string"},
+        "lines": {"$ref": "#/$defs/lines"},
+        "category": {"type": "string"}
+      }
+    }
+  }
+}

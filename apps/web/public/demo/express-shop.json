@@ -1,0 +1,498 @@
+{
+ "detail": {
+  "id": "01a27446-7347-7e02-bd46-49233896cd8f",
+  "status": "completed",
+  "input_kind": "zip",
+  "source_label": "demo/express-shop",
+  "is_demo": true,
+  "demo_slug": "express-shop",
+  "degraded": true,
+  "created_at": "2026-12-14T11:18:23.816034Z",
+  "completed_at": "2026-12-14T11:18:25.404212Z",
+  "counts": {
+   "critical": 0,
+   "high": 2,
+   "medium": 4,
+   "low": 0,
+   "uncertain": 0
+  },
+  "degraded_reason": "llm_disabled",
+  "progress": {
+   "stage": "report_generation",
+   "agents": {}
+  },
+  "total_cost_usd": "0.000000",
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "error": null,
+  "limits_applied": {
+   "skipped": [],
+   "files_skipped": 0,
+   "files_reviewed": 1
+  },
+  "config": {
+   "llm": true,
+   "mode": "codeguardian",
+   "agents": [
+    "security",
+    "bug",
+    "quality",
+    "performance",
+    "testing"
+   ],
+   "models": {
+    "reasoner": "gemini-3.6-flash",
+    "specialist": "gemini-3.5-flash-lite"
+   },
+   "static": true,
+   "validator": true,
+   "llm_provider": "none",
+   "prompt_versions": {
+    "bug": "bug@1.0.0",
+    "quality": "quality@1.0.0",
+    "testing": "testing@1.0.0",
+    "security": "security@1.0.0",
+    "performance": "performance@1.0.0",
+    "conflict_resolver": "conflict_resolver@1.0.0"
+   }
+  },
+  "purged": false
+ },
+ "files": [
+  {
+   "id": "01a27446-7349-7dbb-a812-35a94f9c4234",
+   "path": "src/server.js",
+   "language": "javascript",
+   "line_count": 39,
+   "skipped": false,
+   "skip_reason": null,
+   "finding_counts": {
+    "high": 2,
+    "medium": 4
+   }
+  }
+ ],
+ "contents": {
+  "01a27446-7349-7dbb-a812-35a94f9c4234": {
+   "path": "src/server.js",
+   "language": "javascript",
+   "content": "const express = require(\"express\");\nconst { exec } = require(\"child_process\");\nconst db = require(\"./db\");\n\nconst app = express();\napp.use(express.json());\n\napp.get(\"/products\", async (req, res) => {\n  const rows = await db.query(`SELECT * FROM products WHERE category = '${req.query.category}'`);\n  res.json(rows);\n});\n\napp.get(\"/greet\", (req, res) => {\n  res.send(`<h1>Hello ${req.query.name}</h1>`);\n});\n\napp.post(\"/backup\", (req, res) => {\n  exec(\"tar czf /backups/\" + req.body.label + \".tgz /data\", (err) => {\n    if (err) return res.status(500).end();\n    res.json({ ok: true });\n  });\n});\n\napp.post(\"/orders/:id/refund\", async (req, res) => {\n  const order = await db.findOrder(req.params.id);\n  if (order.total == \"0\") {\n    return res.json({ refunded: 0 });\n  }\n  for (const item of order.items) {\n    await db.refundItem(item.id);\n  }\n  res.json({ refunded: order.total });\n});\n\nfunction resetToken() {\n  return Math.random().toString(36).slice(2);\n}\n\nmodule.exports = { app, resetToken };\n"
+  }
+ },
+ "findings": [
+  {
+   "id": "01a27446-790b-7f09-a00e-e4e940811661",
+   "file_id": "01a27446-7349-7dbb-a812-35a94f9c4234",
+   "path": "src/server.js",
+   "start_line": 9,
+   "end_line": 9,
+   "category": "security.injection",
+   "severity": "high",
+   "title": "SQL query built with a template literal; use placeholders.",
+   "explanation": "SQL query built with a template literal; use placeholders.",
+   "why_it_matters": "CWE-89",
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.75,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "semgrep",
+     "rule_id": "js-sql-template-literal",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "tool_output",
+     "start_line": 9,
+     "end_line": 9,
+     "content": "SQL query built with a template literal; use placeholders.",
+     "source_name": "semgrep"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-790e-715f-b0c4-ce879485e1ef",
+   "file_id": "01a27446-7349-7dbb-a812-35a94f9c4234",
+   "path": "src/server.js",
+   "start_line": 18,
+   "end_line": 21,
+   "category": "security.injection",
+   "severity": "high",
+   "title": "child_process exec with a dynamic command; command injection risk.",
+   "explanation": "child_process exec with a dynamic command; command injection risk.",
+   "why_it_matters": "CWE-78",
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.75,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "semgrep",
+     "rule_id": "js-child-process-exec",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "tool_output",
+     "start_line": 18,
+     "end_line": 21,
+     "content": "child_process exec with a dynamic command; command injection risk.",
+     "source_name": "semgrep"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-7912-708c-b4c6-228d129a09a3",
+   "file_id": "01a27446-7349-7dbb-a812-35a94f9c4234",
+   "path": "src/server.js",
+   "start_line": 26,
+   "end_line": 26,
+   "category": "bug.type",
+   "severity": "medium",
+   "title": "eqeqeq: Expected '===' and instead saw '=='.",
+   "explanation": "Expected '===' and instead saw '=='.",
+   "why_it_matters": null,
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.8,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "eslint",
+     "rule_id": "eqeqeq",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "tool_output",
+     "start_line": 26,
+     "end_line": 26,
+     "content": "Expected '===' and instead saw '=='.",
+     "source_name": "eslint"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-7913-7704-9179-a52596f19629",
+   "file_id": "01a27446-7349-7dbb-a812-35a94f9c4234",
+   "path": "src/server.js",
+   "start_line": 30,
+   "end_line": 30,
+   "category": "performance.io_in_loop",
+   "severity": "medium",
+   "title": "no-await-in-loop: Unexpected `await` inside a loop.",
+   "explanation": "Unexpected `await` inside a loop.",
+   "why_it_matters": null,
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.8,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "eslint",
+     "rule_id": "no-await-in-loop",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "tool_output",
+     "start_line": 30,
+     "end_line": 30,
+     "content": "Unexpected `await` inside a loop.",
+     "source_name": "eslint"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-790c-7f11-90b7-8ebfc5942a2d",
+   "file_id": "01a27446-7349-7dbb-a812-35a94f9c4234",
+   "path": "src/server.js",
+   "start_line": 14,
+   "end_line": 14,
+   "category": "security.xss",
+   "severity": "medium",
+   "title": "Request data reflected into an HTML response; possible XSS.",
+   "explanation": "Request data reflected into an HTML response; possible XSS.",
+   "why_it_matters": "CWE-79",
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.75,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "semgrep",
+     "rule_id": "js-res-send-user-input",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "tool_output",
+     "start_line": 14,
+     "end_line": 14,
+     "content": "Request data reflected into an HTML response; possible XSS.",
+     "source_name": "semgrep"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-7910-78c2-80c9-a5117ffdb822",
+   "file_id": "01a27446-7349-7dbb-a812-35a94f9c4234",
+   "path": "src/server.js",
+   "start_line": 36,
+   "end_line": 36,
+   "category": "security.crypto",
+   "severity": "medium",
+   "title": "Math.random() is not cryptographically secure.",
+   "explanation": "Math.random() is not cryptographically secure.",
+   "why_it_matters": "CWE-338",
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.75,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "semgrep",
+     "rule_id": "js-weak-random-token",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "tool_output",
+     "start_line": 36,
+     "end_line": 36,
+     "content": "Math.random() is not cryptographically secure.",
+     "source_name": "semgrep"
+    }
+   ]
+  }
+ ],
+ "report": {
+  "agents": {
+   "ast": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   },
+   "ruff": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   },
+   "bandit": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   },
+   "eslint": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 323,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   },
+   "semgrep": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 1418,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   }
+  },
+  "config": {
+   "llm": true,
+   "mode": "codeguardian",
+   "agents": [
+    "security",
+    "bug",
+    "quality",
+    "performance",
+    "testing"
+   ],
+   "models": {
+    "reasoner": "gemini-3.6-flash",
+    "specialist": "gemini-3.5-flash-lite"
+   },
+   "static": true,
+   "validator": true,
+   "llm_provider": "none",
+   "prompt_versions": {
+    "bug": "bug@1.0.0",
+    "quality": "quality@1.0.0",
+    "testing": "testing@1.0.0",
+    "security": "security@1.0.0",
+    "performance": "performance@1.0.0",
+    "conflict_resolver": "conflict_resolver@1.0.0"
+   }
+  },
+  "counts": {
+   "low": 0,
+   "high": 2,
+   "medium": 4,
+   "critical": 0,
+   "uncertain": 0
+  },
+  "source": "demo/express-shop",
+  "degraded": true,
+  "review_id": "01a27446-7347-7e02-bd46-49233896cd8f",
+  "disclaimer": "Findings are generated automatically. 'Uncertain' items are suggestions without checkable evidence.",
+  "input_kind": "zip",
+  "by_category": {
+   "bug": 1,
+   "security": 4,
+   "performance": 1
+  },
+  "generated_at": "2026-12-14T11:18:25.395493+00:00",
+  "health_score": 68,
+  "files_skipped": [],
+  "agent_failures": 0,
+  "files_reviewed": 1,
+  "skipped_agents": [],
+  "degraded_reason": "llm_disabled",
+  "rejected_llm_findings": [],
+  "chunks_skipped_token_budget": 0
+ },
+ "telemetry": [
+  {
+   "agent": "ruff",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 0,
+   "attempts": 1,
+   "findings_count": 0,
+   "error": null
+  },
+  {
+   "agent": "bandit",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 0,
+   "attempts": 1,
+   "findings_count": 0,
+   "error": null
+  },
+  {
+   "agent": "semgrep",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 1418,
+   "attempts": 1,
+   "findings_count": 4,
+   "error": null
+  },
+  {
+   "agent": "eslint",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 323,
+   "attempts": 1,
+   "findings_count": 2,
+   "error": null
+  },
+  {
+   "agent": "ast",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 0,
+   "attempts": 1,
+   "findings_count": 0,
+   "error": null
+  }
+ ],
+ "description": "Express shop API (template-literal SQL, XSS, command injection)"
+}

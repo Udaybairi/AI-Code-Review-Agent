@@ -1,0 +1,59 @@
+[
+ {
+  "id": "01a27446-7347-7e02-bd46-49233896cd8f",
+  "status": "completed",
+  "input_kind": "zip",
+  "source_label": "demo/express-shop",
+  "is_demo": true,
+  "demo_slug": "express-shop",
+  "degraded": true,
+  "created_at": "2026-12-14T11:18:23.816034Z",
+  "completed_at": "2026-12-14T11:18:25.404212Z",
+  "counts": {
+   "critical": 0,
+   "high": 2,
+   "medium": 4,
+   "low": 0,
+   "uncertain": 0
+  },
+  "description": "Express shop API (template-literal SQL, XSS, command injection)"
+ },
+ {
+  "id": "01a27446-6cb7-72e5-89d7-37d8f66e094d",
+  "status": "completed",
+  "input_kind": "zip",
+  "source_label": "demo/notes-api",
+  "is_demo": true,
+  "demo_slug": "notes-api",
+  "degraded": true,
+  "created_at": "2026-12-14T11:18:22.135278Z",
+  "completed_at": "2026-12-14T11:18:23.806650Z",
+  "counts": {
+   "critical": 0,
+   "high": 4,
+   "medium": 3,
+   "low": 2,
+   "uncertain": 0
+  },
+  "description": "Python notes API (SQL injection, pickle, shell, path traversal)"
+ },
+ {
+  "id": "01a27446-7986-742a-8266-993ca2e7117b",
+  "status": "completed",
+  "input_kind": "zip",
+  "source_label": "demo/react-widgets",
+  "is_demo": true,
+  "demo_slug": "react-widgets",
+  "degraded": true,
+  "created_at": "2026-12-14T11:18:25.414099Z",
+  "completed_at": "2026-12-14T11:18:27.106161Z",
+  "counts": {
+   "critical": 0,
+   "high": 0,
+   "medium": 1,
+   "low": 1,
+   "uncertain": 0
+  },
+  "description": "React + TypeScript widgets (dangerouslySetInnerHTML, effects)"
+ }
+]

@@ -1,0 +1,100 @@
+# Written before any LLM run (doc 10 §9).
+benchmark_version: 1
+repo: js-express-api
+issues:
+- id: JEA-001
+  file: src/server.js
+  lines:
+  - 17
+  - 17
+  category: security.injection
+  severity: critical
+  description: ORDER BY clause built from a query parameter
+  detectable_by_static: true
+  cwe: CWE-89
+- id: JEA-002
+  file: src/server.js
+  lines:
+  - 22
+  - 22
+  category: security.xss
+  severity: high
+  description: Search term reflected into HTML
+  detectable_by_static: true
+  cwe: CWE-79
+- id: JEA-003
+  file: src/server.js
+  lines:
+  - 26
+  - 26
+  category: security.path_traversal
+  severity: high
+  description: Invoice file name from the URL joined into a path
+  detectable_by_static: true
+  cwe: CWE-22
+- id: JEA-004
+  file: src/server.js
+  lines:
+  - 34
+  - 34
+  category: security.injection
+  severity: critical
+  description: Request body concatenated into a shell command
+  detectable_by_static: true
+  cwe: CWE-78
+- id: JEA-005
+  file: src/server.js
+  lines:
+  - 40
+  - 40
+  category: security.authz
+  severity: high
+  description: Any logged-in user can delete any user (no admin check)
+  detectable_by_static: false
+  cwe: CWE-285
+- id: JEA-006
+  file: src/server.js
+  lines:
+  - 48
+  - 48
+  category: performance.io_in_loop
+  severity: medium
+  description: One product query per order line (N+1)
+  detectable_by_static: true
+- id: JEA-007
+  file: src/server.js
+  lines:
+  - 52
+  - 54
+  category: bug.async
+  severity: high
+  description: Stock decrements are not awaited; response is sent before they finish and errors are lost
+  detectable_by_static: false
+- id: JEA-008
+  file: src/server.js
+  lines:
+  - 59
+  - 59
+  category: security.crypto
+  severity: high
+  description: Password reset token generated with Math.random
+  detectable_by_static: true
+  cwe: CWE-338
+- id: JEA-009
+  file: src/server.js
+  lines:
+  - 66
+  - 66
+  category: bug.null_handling
+  severity: medium
+  description: Average divides by zero when there are no orders
+  detectable_by_static: false
+- id: JEA-010
+  file: src/db.js
+  lines:
+  - 7
+  - 8
+  category: bug.resource_leak
+  severity: high
+  description: Pool client is not released if the query throws
+  detectable_by_static: false

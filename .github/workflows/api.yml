@@ -1,0 +1,74 @@
+name: api
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/api/**", "eval/**", "packages/analyzer-configs/**", "pyproject.toml", "uv.lock",
+            ".github/workflows/api.yml"]
+  pull_request:
+    paths: ["apps/api/**", "eval/**", "packages/analyzer-configs/**", "pyproject.toml", "uv.lock",
+            ".github/workflows/api.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: codeguardian_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      ENV: test
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/codeguardian_test
+      # CI must never call Gemini: no key is configured, and GeminiClient refuses ENV=test.
+      LLM_PROVIDER: fake
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install
+        run: |
+          uv sync --frozen --all-packages --extra semgrep
+          pnpm install --frozen-lockfile --filter @codeguardian/eslint-config
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Migrations apply cleanly
+        working-directory: apps/api
+        run: DATABASE_URL=$TEST_DATABASE_URL uv run alembic upgrade head
+      - name: Benchmark labels are valid
+        working-directory: eval
+        run: uv run python -m harness validate
+      - name: Tests (mocked LLM only)
+        run: uv run pytest --cov=codeguardian --cov=harness --cov-report=term-missing:skip-covered
+      - name: Static-only evaluation smoke run (no LLM)
+        working-directory: eval
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+        run: uv run python -m harness run --config static_only --dry-run
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - name: pip-audit
+        run: |
+          # Fully pinned + hashed export; --disable-pip because the semgrep overrides in
+          # pyproject.toml conflict with semgrep's own pins in pip's resolver.
+          uv export --frozen --all-packages --extra semgrep --no-emit-workspace --format requirements-txt > /tmp/req.txt
+          uvx pip-audit --strict --disable-pip --require-hashes -r /tmp/req.txt

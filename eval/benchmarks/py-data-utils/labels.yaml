@@ -1,0 +1,123 @@
+# Written before any LLM run (doc 10 §9).
+benchmark_version: 1
+repo: py-data-utils
+issues:
+- id: PDU-001
+  file: src/datautils/io_utils.py
+  lines:
+  - 10
+  - 16
+  category: bug.resource_leak
+  severity: medium
+  description: File handle leaks when the CSV is empty (raise before close)
+  detectable_by_static: false
+- id: PDU-002
+  file: src/datautils/io_utils.py
+  lines:
+  - 20
+  - 20
+  category: bug.logic
+  severity: high
+  description: chunked() drops the final chunk (range stop is len - size)
+  detectable_by_static: false
+- id: PDU-003
+  file: src/datautils/io_utils.py
+  lines:
+  - 24
+  - 24
+  category: bug.null_handling
+  severity: medium
+  description: mean() divides by zero on an empty list
+  detectable_by_static: false
+- id: PDU-004
+  file: src/datautils/io_utils.py
+  lines:
+  - 30
+  - 31
+  category: performance.complexity
+  severity: medium
+  description: Membership test on a list inside a loop is quadratic
+  detectable_by_static: false
+- id: PDU-005
+  file: src/datautils/io_utils.py
+  lines:
+  - 37
+  - 37
+  category: security.deserialization
+  severity: high
+  description: Cache loaded with pickle
+  detectable_by_static: true
+  cwe: CWE-502
+- id: PDU-006
+  file: src/datautils/io_utils.py
+  lines:
+  - 41
+  - 41
+  category: security.injection
+  severity: high
+  description: Path interpolated into a shell command
+  detectable_by_static: true
+  cwe: CWE-78
+- id: PDU-007
+  file: src/datautils/io_utils.py
+  lines:
+  - 47
+  - 47
+  category: performance.blocking_call
+  severity: medium
+  description: time.sleep blocks the event loop inside async code
+  detectable_by_static: true
+- id: PDU-008
+  file: src/datautils/io_utils.py
+  lines:
+  - 54
+  - 54
+  category: bug.async
+  severity: medium
+  description: Coroutine asyncio.sleep is never awaited
+  detectable_by_static: true
+- id: PDU-009
+  file: src/datautils/io_utils.py
+  lines:
+  - 61
+  - 62
+  category: bug.exception
+  severity: low
+  description: Unparseable amounts silently become 0
+  detectable_by_static: false
+- id: PDU-010
+  file: src/datautils/stats.py
+  lines:
+  - 11
+  - 11
+  category: bug.null_handling
+  severity: medium
+  description: percent_change divides by zero when old is 0
+  detectable_by_static: false
+- id: PDU-011
+  file: src/datautils/stats.py
+  lines:
+  - 22
+  - 22
+  category: bug.logic
+  severity: medium
+  description: top_n sorts ascending and returns the lowest scores
+  detectable_by_static: false
+- id: PDU-012
+  file: tests/test_stats.py
+  lines:
+  - 10
+  - 10
+  category: testing.weak_assertion
+  severity: low
+  description: Test asserts only that the result is not None
+  detectable_by_static: false
+- id: PDU-013
+  file: tests/test_stats.py
+  lines:
+  - 4
+  - 5
+  category: testing.missing_test
+  severity: low
+  description: median() even-length branch is never tested
+  detectable_by_static: false

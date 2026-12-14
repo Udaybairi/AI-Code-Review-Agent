@@ -1,0 +1,790 @@
+{
+ "detail": {
+  "id": "01a27446-6cb7-72e5-89d7-37d8f66e094d",
+  "status": "completed",
+  "input_kind": "zip",
+  "source_label": "demo/notes-api",
+  "is_demo": true,
+  "demo_slug": "notes-api",
+  "degraded": true,
+  "created_at": "2026-12-14T11:18:22.135278Z",
+  "completed_at": "2026-12-14T11:18:23.806650Z",
+  "counts": {
+   "critical": 0,
+   "high": 4,
+   "medium": 3,
+   "low": 2,
+   "uncertain": 0
+  },
+  "degraded_reason": "llm_disabled",
+  "progress": {
+   "stage": "report_generation",
+   "agents": {}
+  },
+  "total_cost_usd": "0.000000",
+  "total_input_tokens": 0,
+  "total_output_tokens": 0,
+  "error": null,
+  "limits_applied": {
+   "skipped": [],
+   "files_skipped": 0,
+   "files_reviewed": 2
+  },
+  "config": {
+   "llm": true,
+   "mode": "codeguardian",
+   "agents": [
+    "security",
+    "bug",
+    "quality",
+    "performance",
+    "testing"
+   ],
+   "models": {
+    "reasoner": "gemini-3.6-flash",
+    "specialist": "gemini-3.5-flash-lite"
+   },
+   "static": true,
+   "validator": true,
+   "llm_provider": "none",
+   "prompt_versions": {
+    "bug": "bug@1.0.0",
+    "quality": "quality@1.0.0",
+    "testing": "testing@1.0.0",
+    "security": "security@1.0.0",
+    "performance": "performance@1.0.0",
+    "conflict_resolver": "conflict_resolver@1.0.0"
+   }
+  },
+  "purged": false
+ },
+ "files": [
+  {
+   "id": "01a27446-6cb9-7a89-9de5-197c0cc6e98c",
+   "path": "notes/db.py",
+   "language": "python",
+   "line_count": 30,
+   "skipped": false,
+   "skip_reason": null,
+   "finding_counts": {
+    "high": 3,
+    "low": 1,
+    "medium": 1
+   }
+  },
+  {
+   "id": "01a27446-6cba-7811-9659-1a8fbf493696",
+   "path": "notes/views.py",
+   "language": "python",
+   "line_count": 27,
+   "skipped": false,
+   "skip_reason": null,
+   "finding_counts": {
+    "high": 1,
+    "low": 1,
+    "medium": 2
+   }
+  }
+ ],
+ "contents": {
+  "01a27446-6cb9-7a89-9de5-197c0cc6e98c": {
+   "path": "notes/db.py",
+   "language": "python",
+   "content": "import sqlite3\nimport pickle\n\nDB_PATH = \"notes.db\"\nADMIN_PASSWORD = \"<<REDACTED_SECRET_1>>\"\n\n\ndef connect():\n    return sqlite3.connect(DB_PATH)\n\n\ndef find_notes(conn, owner, search):\n    cur = conn.cursor()\n    cur.execute(f\"SELECT id, title FROM notes WHERE owner = '{owner}' AND title LIKE '%{search}%'\")\n    return cur.fetchall()\n\n\ndef load_session(blob):\n    return pickle.loads(blob)\n\n\ndef page(items, page_no, size=10):\n    start = page_no * size\n    return items[start:start + size - 1]\n\n\ndef add_tags(note, tags=[]):\n    tags.append(\"note\")\n    note[\"tags\"] = tags\n    return note\n"
+  },
+  "01a27446-6cba-7811-9659-1a8fbf493696": {
+   "path": "notes/views.py",
+   "language": "python",
+   "content": "import os\nimport subprocess\n\nfrom notes import db\n\n\ndef export_notes(request):\n    owner = request.args.get(\"owner\")\n    fmt = request.args.get(\"format\", \"txt\")\n    out = f\"/tmp/{owner}.{fmt}\"\n    subprocess.call(f\"sqlite3 notes.db .dump > {out}\", shell=True)\n    return open(out).read()\n\n\ndef read_attachment(request):\n    name = request.args[\"name\"]\n    with open(os.path.join(\"attachments\", name)) as fh:\n        return fh.read()\n\n\ndef delete_note(request, note_id):\n    conn = db.connect()\n    try:\n        conn.execute(\"DELETE FROM notes WHERE id = ?\", (note_id,))\n        conn.commit()\n    except:\n        pass\n"
+  }
+ },
+ "findings": [
+  {
+   "id": "01a27446-6cbc-7dab-b331-fdbd94f1450e",
+   "file_id": "01a27446-6cb9-7a89-9de5-197c0cc6e98c",
+   "path": "notes/db.py",
+   "start_line": 5,
+   "end_line": 5,
+   "category": "security.hardcoded_secret",
+   "severity": "high",
+   "title": "Hardcoded secret (Hardcoded credential)",
+   "explanation": "A value that looks like a Hardcoded credential is committed in source code. It was redacted before analysis; the value is not stored.",
+   "why_it_matters": "Secrets in code leak through version control, logs and builds.",
+   "recommended_fix": "Revoke and rotate the secret, then load it from the environment or a secret manager.",
+   "suggested_code": null,
+   "confidence": 0.95,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "redactor",
+     "rule_id": "CG-SECRET",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "ruff",
+     "rule_id": "S105",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "bandit",
+     "rule_id": "B105",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "tool_output",
+     "start_line": 5,
+     "end_line": 5,
+     "content": "Hardcoded credential detected (value redacted)",
+     "source_name": "redactor"
+    },
+    {
+     "kind": "corroboration",
+     "start_line": 5,
+     "end_line": 5,
+     "content": "B105 hardcoded_password_string: Possible hardcoded password: '<<REDACTED_SECRET_1>>'",
+     "source_name": "bandit"
+    },
+    {
+     "kind": "corroboration",
+     "start_line": 5,
+     "end_line": 5,
+     "content": "S105: Possible hardcoded password assigned to: \"ADMIN_PASSWORD\"",
+     "source_name": "ruff"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-72db-734b-abc4-8d5d5bac552f",
+   "file_id": "01a27446-6cb9-7a89-9de5-197c0cc6e98c",
+   "path": "notes/db.py",
+   "start_line": 14,
+   "end_line": 14,
+   "category": "security.injection",
+   "severity": "high",
+   "title": "SQL query built with string formatting; use parameterized queries.",
+   "explanation": "SQL query built with string formatting; use parameterized queries.",
+   "why_it_matters": "CWE-89",
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.75,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "semgrep",
+     "rule_id": "py-sql-fstring",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "ruff",
+     "rule_id": "S608",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "bandit",
+     "rule_id": "B608",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "tool_output",
+     "start_line": 14,
+     "end_line": 14,
+     "content": "SQL query built with string formatting; use parameterized queries.",
+     "source_name": "semgrep"
+    },
+    {
+     "kind": "corroboration",
+     "start_line": 14,
+     "end_line": 14,
+     "content": "B608 hardcoded_sql_expressions: Possible SQL injection vector through string-based query construction.",
+     "source_name": "bandit"
+    },
+    {
+     "kind": "corroboration",
+     "start_line": 14,
+     "end_line": 14,
+     "content": "S608: Possible SQL injection vector through string-based query construction",
+     "source_name": "ruff"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-72dd-7938-b51a-78a742da3571",
+   "file_id": "01a27446-6cb9-7a89-9de5-197c0cc6e98c",
+   "path": "notes/db.py",
+   "start_line": 19,
+   "end_line": 19,
+   "category": "security.deserialization",
+   "severity": "high",
+   "title": "Unpickling data can execute arbitrary code.",
+   "explanation": "Unpickling data can execute arbitrary code.",
+   "why_it_matters": "CWE-502",
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.75,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "semgrep",
+     "rule_id": "py-pickle-loads",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "ruff",
+     "rule_id": "S301",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "bandit",
+     "rule_id": "B301",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "corroboration",
+     "start_line": 19,
+     "end_line": 19,
+     "content": "S301: `pickle` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue",
+     "source_name": "ruff"
+    },
+    {
+     "kind": "tool_output",
+     "start_line": 19,
+     "end_line": 19,
+     "content": "Unpickling data can execute arbitrary code.",
+     "source_name": "semgrep"
+    },
+    {
+     "kind": "corroboration",
+     "start_line": 19,
+     "end_line": 19,
+     "content": "B301 blacklist: Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.",
+     "source_name": "bandit"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-72de-725f-8195-e77fdec85294",
+   "file_id": "01a27446-6cba-7811-9659-1a8fbf493696",
+   "path": "notes/views.py",
+   "start_line": 11,
+   "end_line": 11,
+   "category": "security.injection",
+   "severity": "high",
+   "title": "subprocess call with shell=True; command injection risk.",
+   "explanation": "subprocess call with shell=True; command injection risk.",
+   "why_it_matters": "CWE-78",
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.75,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "semgrep",
+     "rule_id": "py-subprocess-shell-true",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "ruff",
+     "rule_id": "S602",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "bandit",
+     "rule_id": "B602",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "corroboration",
+     "start_line": 11,
+     "end_line": 11,
+     "content": "B602 subprocess_popen_with_shell_equals_true: subprocess call with shell=True identified, security issue.",
+     "source_name": "bandit"
+    },
+    {
+     "kind": "tool_output",
+     "start_line": 11,
+     "end_line": 11,
+     "content": "subprocess call with shell=True; command injection risk.",
+     "source_name": "semgrep"
+    },
+    {
+     "kind": "corroboration",
+     "start_line": 11,
+     "end_line": 11,
+     "content": "S602: `subprocess` call with `shell=True` identified, security issue",
+     "source_name": "ruff"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-72e1-7d9e-9af4-1c2efe46095f",
+   "file_id": "01a27446-6cb9-7a89-9de5-197c0cc6e98c",
+   "path": "notes/db.py",
+   "start_line": 27,
+   "end_line": 27,
+   "category": "bug.logic",
+   "severity": "medium",
+   "title": "Mutable default argument in add_tags()",
+   "explanation": "Defaults are evaluated once; the same object is shared across calls.",
+   "why_it_matters": null,
+   "recommended_fix": "Use None as the default and create the object inside the function.",
+   "suggested_code": null,
+   "confidence": 0.9,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "ast",
+     "name": "ast",
+     "rule_id": "CG-PY-MUTABLE-DEFAULT",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "ruff",
+     "rule_id": "B006",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "corroboration",
+     "start_line": 27,
+     "end_line": 27,
+     "content": "B006: Do not use mutable data structures for parameter defaults",
+     "source_name": "ruff"
+    },
+    {
+     "kind": "ast_fact",
+     "start_line": 27,
+     "end_line": 27,
+     "content": "Defaults are evaluated once; the same object is shared across calls.",
+     "source_name": "ast"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-72e2-7855-a561-0fea1391b2a2",
+   "file_id": "01a27446-6cba-7811-9659-1a8fbf493696",
+   "path": "notes/views.py",
+   "start_line": 26,
+   "end_line": 26,
+   "category": "bug.exception",
+   "severity": "medium",
+   "title": "Bare except clause",
+   "explanation": "`except:` also catches KeyboardInterrupt/SystemExit and hides real errors.",
+   "why_it_matters": null,
+   "recommended_fix": "Catch specific exceptions, or at least `except Exception:`.",
+   "suggested_code": null,
+   "confidence": 0.9,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "ast",
+     "name": "ast",
+     "rule_id": "CG-PY-BARE-EXCEPT",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "ruff",
+     "rule_id": "E722",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "ruff",
+     "rule_id": "S110",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "bandit",
+     "rule_id": "B110",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "ast_fact",
+     "start_line": 26,
+     "end_line": 26,
+     "content": "`except:` also catches KeyboardInterrupt/SystemExit and hides real errors.",
+     "source_name": "ast"
+    },
+    {
+     "kind": "corroboration",
+     "start_line": 26,
+     "end_line": 26,
+     "content": "E722: Do not use bare `except`",
+     "source_name": "ruff"
+    },
+    {
+     "kind": "corroboration",
+     "start_line": 26,
+     "end_line": 27,
+     "content": "B110 try_except_pass: Try, Except, Pass detected.",
+     "source_name": "bandit"
+    },
+    {
+     "kind": "corroboration",
+     "start_line": 26,
+     "end_line": 27,
+     "content": "S110: `try`-`except`-`pass` detected, consider logging the exception",
+     "source_name": "ruff"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-72d7-7639-acf5-de006bac9864",
+   "file_id": "01a27446-6cba-7811-9659-1a8fbf493696",
+   "path": "notes/views.py",
+   "start_line": 10,
+   "end_line": 10,
+   "category": "security.path_traversal",
+   "severity": "medium",
+   "title": "B108 hardcoded_tmp_directory: Probable insecure usage of temp file/directory.",
+   "explanation": "Probable insecure usage of temp file/directory.",
+   "why_it_matters": "CWE-377",
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.75,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "bandit",
+     "rule_id": "B108",
+     "prompt_version": null
+    },
+    {
+     "type": "tool",
+     "name": "ruff",
+     "rule_id": "S108",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "tool_output",
+     "start_line": 10,
+     "end_line": 10,
+     "content": "Probable insecure usage of temp file/directory.",
+     "source_name": "bandit"
+    },
+    {
+     "kind": "corroboration",
+     "start_line": 10,
+     "end_line": 10,
+     "content": "S108: Probable insecure usage of temporary file or directory: \"/tmp/\"",
+     "source_name": "ruff"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-72d1-7ca8-9075-c56370b900bf",
+   "file_id": "01a27446-6cb9-7a89-9de5-197c0cc6e98c",
+   "path": "notes/db.py",
+   "start_line": 2,
+   "end_line": 2,
+   "category": "security.deserialization",
+   "severity": "low",
+   "title": "B403 blacklist: Consider possible security implications associated with pickle module.",
+   "explanation": "Consider possible security implications associated with pickle module.",
+   "why_it_matters": "CWE-502",
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.75,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "bandit",
+     "rule_id": "B403",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "tool_output",
+     "start_line": 2,
+     "end_line": 2,
+     "content": "Consider possible security implications associated with pickle module.",
+     "source_name": "bandit"
+    }
+   ]
+  },
+  {
+   "id": "01a27446-72d6-757b-803e-c1ff43e19b9a",
+   "file_id": "01a27446-6cba-7811-9659-1a8fbf493696",
+   "path": "notes/views.py",
+   "start_line": 2,
+   "end_line": 2,
+   "category": "security.other",
+   "severity": "low",
+   "title": "B404 blacklist: Consider possible security implications associated with the subprocess module.",
+   "explanation": "Consider possible security implications associated with the subprocess module.",
+   "why_it_matters": "CWE-78",
+   "recommended_fix": null,
+   "suggested_code": null,
+   "confidence": 0.75,
+   "verification_status": "verified",
+   "likely_false_positive": false,
+   "conflict_note": null,
+   "sources": [
+    {
+     "type": "tool",
+     "name": "bandit",
+     "rule_id": "B404",
+     "prompt_version": null
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "tool_output",
+     "start_line": 2,
+     "end_line": 2,
+     "content": "Consider possible security implications associated with the subprocess module.",
+     "source_name": "bandit"
+    }
+   ]
+  }
+ ],
+ "report": {
+  "agents": {
+   "ast": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   },
+   "ruff": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 19,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   },
+   "bandit": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 126,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   },
+   "eslint": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   },
+   "semgrep": {
+    "ok": 1,
+    "runs": 1,
+    "error": null,
+    "model": null,
+    "cached": 0,
+    "failed": 0,
+    "status": "ok",
+    "cost_usd": "0.000000",
+    "latency_ms": 1481,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "prompt_version": null
+   }
+  },
+  "config": {
+   "llm": true,
+   "mode": "codeguardian",
+   "agents": [
+    "security",
+    "bug",
+    "quality",
+    "performance",
+    "testing"
+   ],
+   "models": {
+    "reasoner": "gemini-3.6-flash",
+    "specialist": "gemini-3.5-flash-lite"
+   },
+   "static": true,
+   "validator": true,
+   "llm_provider": "none",
+   "prompt_versions": {
+    "bug": "bug@1.0.0",
+    "quality": "quality@1.0.0",
+    "testing": "testing@1.0.0",
+    "security": "security@1.0.0",
+    "performance": "performance@1.0.0",
+    "conflict_resolver": "conflict_resolver@1.0.0"
+   }
+  },
+  "counts": {
+   "low": 2,
+   "high": 4,
+   "medium": 3,
+   "critical": 0,
+   "uncertain": 0
+  },
+  "source": "demo/notes-api",
+  "degraded": true,
+  "review_id": "01a27446-6cb7-72e5-89d7-37d8f66e094d",
+  "disclaimer": "Findings are generated automatically. 'Uncertain' items are suggestions without checkable evidence.",
+  "input_kind": "zip",
+  "by_category": {
+   "bug": 2,
+   "security": 7
+  },
+  "generated_at": "2026-12-14T11:18:23.799556+00:00",
+  "health_score": 49,
+  "files_skipped": [],
+  "agent_failures": 0,
+  "files_reviewed": 2,
+  "skipped_agents": [],
+  "degraded_reason": "llm_disabled",
+  "rejected_llm_findings": [],
+  "chunks_skipped_token_budget": 0
+ },
+ "telemetry": [
+  {
+   "agent": "ruff",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 19,
+   "attempts": 1,
+   "findings_count": 8,
+   "error": null
+  },
+  {
+   "agent": "bandit",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 126,
+   "attempts": 1,
+   "findings_count": 8,
+   "error": null
+  },
+  {
+   "agent": "semgrep",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 1481,
+   "attempts": 1,
+   "findings_count": 3,
+   "error": null
+  },
+  {
+   "agent": "eslint",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 0,
+   "attempts": 1,
+   "findings_count": 0,
+   "error": null
+  },
+  {
+   "agent": "ast",
+   "chunk_id": null,
+   "model": null,
+   "prompt_version": null,
+   "status": "ok",
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "thinking_tokens": 0,
+   "cost_usd": "0.000000",
+   "latency_ms": 0,
+   "attempts": 1,
+   "findings_count": 2,
+   "error": null
+  }
+ ],
+ "description": "Python notes API (SQL injection, pickle, shell, path traversal)"
+}

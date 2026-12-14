@@ -1,0 +1,26 @@
+{
+  "name": "@codeguardian/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "gen:api": "cd ../api && uv run python -c \"import json; from codeguardian.main import create_app; from codeguardian.core.config import Settings; print(json.dumps(create_app(Settings(env='test')).openapi()))\" > ../web/openapi.json && cd ../web && openapi-typescript openapi.json -o src/lib/api-types.ts"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "4.7.0",
+    "monaco-editor": "0.58.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "~5.9.3"
+  }
+}

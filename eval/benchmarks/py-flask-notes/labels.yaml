@@ -1,0 +1,107 @@
+# Written before any LLM run (doc 10 §9).
+benchmark_version: 1
+repo: py-flask-notes
+issues:
+- id: PFN-001
+  file: src/notes/db.py
+  lines:
+  - 17
+  - 17
+  category: security.crypto
+  severity: high
+  description: Passwords hashed with unsalted MD5
+  detectable_by_static: true
+  cwe: CWE-916
+- id: PFN-002
+  file: src/notes/db.py
+  lines:
+  - 28
+  - 29
+  category: security.injection
+  severity: critical
+  description: Notes search builds SQL with an f-string from user input
+  detectable_by_static: true
+  cwe: CWE-89
+- id: PFN-003
+  file: src/notes/db.py
+  lines:
+  - 48
+  - 50
+  category: performance.io_in_loop
+  severity: medium
+  description: One query per note when loading tags (N+1)
+  detectable_by_static: false
+- id: PFN-004
+  file: src/notes/db.py
+  lines:
+  - 56
+  - 56
+  category: security.deserialization
+  severity: high
+  description: Settings loaded with the unsafe YAML loader
+  detectable_by_static: true
+  cwe: CWE-502
+- id: PFN-005
+  file: src/notes/views.py
+  lines:
+  - 34
+  - 34
+  category: bug.logic
+  severity: medium
+  description: Page count rounds down, so the last partial page is unreachable
+  detectable_by_static: false
+- id: PFN-006
+  file: src/notes/views.py
+  lines:
+  - 50
+  - 51
+  category: security.authz
+  severity: high
+  description: Any logged-in user can delete any note (no ownership check)
+  detectable_by_static: false
+  cwe: CWE-639
+- id: PFN-007
+  file: src/notes/views.py
+  lines:
+  - 59
+  - 59
+  category: security.path_traversal
+  severity: high
+  description: Attachment name from the query string joined into a file path
+  detectable_by_static: true
+  cwe: CWE-22
+- id: PFN-008
+  file: src/notes/views.py
+  lines:
+  - 67
+  - 67
+  category: security.ssrf
+  severity: high
+  description: Server fetches an arbitrary user-supplied URL (SSRF), without a timeout
+  detectable_by_static: true
+  cwe: CWE-918
+- id: PFN-009
+  file: src/notes/views.py
+  lines:
+  - 71
+  - 71
+  category: bug.logic
+  severity: medium
+  description: Mutable default list accumulates recipients across calls
+  detectable_by_static: true
+- id: PFN-010
+  file: src/notes/views.py
+  lines:
+  - 76
+  - 77
+  category: bug.exception
+  severity: medium
+  description: Mail failures silently swallowed by a bare except
+  detectable_by_static: true
+acceptable_alternates:
+# The SSRF line also lacks a timeout: a true issue that is not separately labeled.
+- file: src/notes/views.py
+  lines:
+  - 67
+  - 67
+  category: bug.resource_leak

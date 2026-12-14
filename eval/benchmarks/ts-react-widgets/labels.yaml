@@ -1,0 +1,96 @@
+# Written before any LLM run (doc 10 §9).
+benchmark_version: 1
+repo: ts-react-widgets
+issues:
+- id: TRW-001
+  file: src/Profile.tsx
+  lines:
+  - 16
+  - 16
+  category: bug.logic
+  severity: medium
+  description: Effect ignores userId changes (missing dependency)
+  detectable_by_static: false
+- id: TRW-002
+  file: src/Profile.tsx
+  lines:
+  - 19
+  - 20
+  category: bug.logic
+  severity: medium
+  description: State array mutated in place; React will not re-render
+  detectable_by_static: false
+- id: TRW-003
+  file: src/Profile.tsx
+  lines:
+  - 23
+  - 23
+  category: bug.null_handling
+  severity: high
+  description: Non-null assertion crashes on first render while user is null
+  detectable_by_static: false
+- id: TRW-004
+  file: src/Profile.tsx
+  lines:
+  - 28
+  - 28
+  category: security.xss
+  severity: high
+  description: User-controlled bio rendered as raw HTML
+  detectable_by_static: true
+  cwe: CWE-79
+- id: TRW-005
+  file: src/Profile.tsx
+  lines:
+  - 49
+  - 49
+  category: bug.logic
+  severity: low
+  description: useMemo depends on scores but reads the unmemoized sorted array
+  detectable_by_static: false
+- id: TRW-006
+  file: src/Profile.tsx
+  lines:
+  - 50
+  - 50
+  category: performance.complexity
+  severity: low
+  description: Quadratic scan on every render
+  detectable_by_static: false
+- id: TRW-007
+  file: src/session.ts
+  lines:
+  - 2
+  - 2
+  category: security.secrets
+  severity: medium
+  description: Auth token stored in localStorage (readable by any XSS)
+  detectable_by_static: false
+  cwe: CWE-922
+- id: TRW-008
+  file: src/session.ts
+  lines:
+  - 11
+  - 11
+  category: bug.logic
+  severity: medium
+  description: Interval cleared with clearTimeout
+  detectable_by_static: false
+- id: TRW-009
+  file: src/session.ts
+  lines:
+  - 18
+  - 18
+  category: bug.null_handling
+  severity: medium
+  description: Pairs without '=' pass undefined to decodeURIComponent
+  detectable_by_static: false
+- id: TRW-010
+  file: src/session.ts
+  lines:
+  - 26
+  - 26
+  category: performance.io_in_loop
+  severity: medium
+  description: Sequential fetches in a loop instead of Promise.all
+  detectable_by_static: true
